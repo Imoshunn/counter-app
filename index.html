@@ -16,8 +16,20 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;font-family:san
 @media(orientation:portrait){.app{display:none}.portrait-message{display:flex}}
 @media(orientation:landscape){.app{display:block}.portrait-message{display:none}}
 .app{width:100%;height:100%}.container{display:flex;width:100vw;height:100vh}
-.counter{width:50%;height:100%;position:relative;display:flex;justify-content:center;align-items:center;overflow:hidden;transition:background-color .28s ease}
+.counter{width:50%;height:100%;position:relative;display:flex;justify-content:center;align-items:center;overflow:hidden;transition:background-color .28s ease;isolation:isolate}
 .left{background:#7CB342}.right.mode-a{background:#D9A567}.right.mode-b{background:#616161}
+.left-backdrop{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.left-heart{position:absolute;left:50%;top:53%;width:76%;height:72%;transform:translate(-50%,-50%)}
+.left-heart svg{display:block;width:100%;height:100%}.left-heart-shape{fill:rgba(255,255,255,.12)}
+.mode-backdrop{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.food-trough{position:absolute;left:50%;top:53%;width:68%;height:61%;transform:translate(-50%,-50%) scale(.95);color:#70471F;opacity:0;transition:opacity .28s ease,transform .28s ease}
+.food-trough svg{display:block;width:100%;height:100%;overflow:visible}.food-top{fill:currentColor}
+.food-frame{fill:none;stroke:currentColor;stroke-width:15;stroke-linecap:round;stroke-linejoin:round}
+.food-rib{fill:none;stroke:currentColor;stroke-width:11;stroke-linecap:round}.food-rivet{fill:currentColor}
+.material-chest{position:absolute;left:50%;top:52%;width:68%;height:57%;transform:translate(-50%,-50%) scale(.94);color:#E3E3E3;opacity:0;border:13px solid currentColor;border-radius:8px;transition:opacity .28s ease,transform .28s ease}
+.material-chest:before{content:"";position:absolute;left:-2%;top:22%;width:104%;height:12px;border-radius:6px;background:currentColor}
+.material-chest:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 0%,transparent 23%,currentColor 23%,currentColor 26%,transparent 26%,transparent 48.5%,currentColor 48.5%,currentColor 51.5%,transparent 51.5%,transparent 74%,currentColor 74%,currentColor 77%,transparent 77%,transparent 100%)}
+.right.mode-a .food-trough{opacity:.13;transform:translate(-50%,-50%) scale(1)}.right.mode-a .material-chest{opacity:0}.right.mode-b .food-trough{opacity:0}.right.mode-b .material-chest{opacity:.095;transform:translate(-50%,-50%) scale(1)}
 .heal-effects{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:9}
 .heal-cross{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);opacity:0;pointer-events:none;animation:healCrossFloat var(--duration) ease-out var(--delay) forwards}
 .heal-cross:before,.heal-cross:after{content:"";position:absolute;border-radius:3px;background:rgba(255,255,255,.86)}
@@ -56,6 +68,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;font-family:san
 <div class="app">
   <div class="container">
     <div class="counter left" id="leftCounter">
+<div class="left-backdrop" aria-hidden="true"><div class="left-heart"><svg viewBox="0 0 400 360" preserveAspectRatio="xMidYMid meet"><path class="left-heart-shape" d="M200 326 C185 314 161 295 132 269 C95 236 56 198 42 158 C27 115 40 70 78 48 C116 26 161 38 200 81 C239 38 284 26 322 48 C360 70 373 115 358 158 C344 198 305 236 268 269 C239 295 215 314 200 326 Z"/></svg></div></div>
       <div class="damage-flash" id="damageFlash"></div>
       <div class="heal-effects" id="healEffects"></div>
       <div class="random-tools">
@@ -72,6 +85,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;font-family:san
     </div>
 
     <div class="counter right mode-a" id="rightCounter">
+<div class="mode-backdrop" aria-hidden="true"><div class="food-trough"><svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMid meet"><path class="food-top" d="M43 104 C48 64 71 42 105 32 C130 18 158 16 180 17 C205 16 234 18 258 32 C292 44 314 67 318 104 C314 122 300 138 280 150 C256 164 224 173 190 178 C160 179 126 174 98 163 C71 153 50 133 43 104 Z"/><path class="food-frame" d="M39 116 C67 147 106 166 149 176 C192 186 237 179 276 159 C297 149 314 134 322 117"/><path class="food-frame" d="M44 124 C50 164 73 193 111 207 C151 222 206 222 249 207 C288 194 312 165 320 124"/><path class="food-rib" d="M72 145 L82 183"/><path class="food-rib" d="M113 165 L118 201"/><path class="food-rib" d="M158 176 L160 211"/><path class="food-rib" d="M204 176 L202 211"/><path class="food-rib" d="M249 165 L244 201"/><path class="food-rib" d="M288 145 L278 183"/><circle class="food-rivet" cx="73" cy="145" r="7"/><circle class="food-rivet" cx="113" cy="165" r="7"/><circle class="food-rivet" cx="158" cy="176" r="7"/><circle class="food-rivet" cx="204" cy="176" r="7"/><circle class="food-rivet" cx="249" cy="165" r="7"/><circle class="food-rivet" cx="288" cy="145" r="7"/></svg></div><div class="material-chest"></div></div>
       <canvas id="physicsCanvas"></canvas>
       <div class="number-glow" id="rightGlow"></div>
       <div class="tap-area plus-area" onclick="changeRight(1,this)">＋</div>
@@ -93,8 +107,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#111;font-family:san
 <script>
 const MIN=0,MAX=15,BALLS_PER_COUNT=5,MAX_BALLS=MAX*BALLS_PER_COUNT;
 const GRAVITY=.38,FALL_DAMPING=.994,BOUNCE=.14,SETTLE_SPEED=.8;
-const SIZE_PATTERN=[1.05,1.22,.92,1.14,1,1.27,.88,1.10,.96,1.19,1.02,1.16,.90,1.25,1.07,.94,1.20,1,.12+.99,.91,1.24,1.06,.97,1.17,1.03];
-SIZE_PATTERN[18]=1.12;
+const SIZE_PATTERN=[1.05,1.22,.92,1.14,1,1.27,.88,1.10,.96,1.19,1.02,1.16,.90,1.25,1.07,.94,1.20,1,1.12,.91,1.24,1.06,.97,1.17,1.03];
 const X_PATTERN=[0,.11,-.08,.04,-.12,.07,-.03,.10,-.06,.02,-.09,.06,0,-.05,.08];
 const Y_PATTERN=[0,.04,-.03,.02,-.05,.03,-.01,.04,-.02,.01];
 
